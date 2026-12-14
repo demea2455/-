@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 1080px;
+      margin: auto;
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+    .header-box {
+      border-bottom: 3px solid #1a4b84;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: #1a4b84;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #475569;
+      font-weight: bold;
+    }
+    h2 {
+      margin: 18px 0 10px 0;
+      font-size: 16px;
+      color: #1a4b84;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #eef4fb;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .clock-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .eth-clock {
+      color: #0f766e;
+      font-size: 15px;
+    }
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #fff;
+    }
+    .online { background: #198754; }
+    .local { background: #fd7e14; }
+    .admin-locked { background: #dc3545; }
+    .admin-unlocked { background: #198754; }
+    .schedule-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .card {
+      background: #fafbfd;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .admin-panel {
+      border-left: 4px solid #1a4b84;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input, select {
+      padding: 10px 12px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #bbb;
+      flex: 1;
+      min-width: 140px;
+      background: #fff;
+    }
+    button {
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: #fff;
+    }
+    .btn-admin { background: #1e293b; }
+    .btn-save { background: #0f766e; }
+    .btn-reg { background: #1a4b84; }
+    .btn-in { background: #198754; }
+    .btn-out { background: #dc3545; }
+    .btn-export { background: #0d6efd; }
+    .btn-sync { background: #4f46e5; }
+    .btn-clear { background: #6c757d; }
+    .hidden { display: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 9px;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      background: #1a4b84;
+      color: #fff;
+    }
+    .late { color: #b02a37; font-weight: bold; }
+    .ontime { color: #146c43; font-weight: bold; }
+    .warn { color: #b45309; font-weight: bold; }
+    .hours-badge {
+      background: #e7f1ff;
+      color: #0a58ca;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .msg {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-box">
+      <h1>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ ሲስተም</h1>
+      <div class="subtitle">የስራ ቀናት እና የኢትዮጵያ ሰዓት አቆጣጠር መከታተያ</div>
+    </div>
+
+    <div class="top-bar">
+      <div class="clock-group">
+        <div id="stdClock">ቀን እና ሰዓት በመጫን ላይ...</div>
+        <div id="ethClock" class="eth-clock">የኢትዮጵያ ሰዓት በመጫን ላይ...</div>
+      </div>
+
+      <div class="right-controls">
+        <span id="connBadge" class="status-badge local">Local Mode</span>
+        <span id="adminBadge" class="status-badge admin-locked">Admin የተቆለፈ</span>
+        <button id="adminToggleBtn" class="btn-admin" onclick="handleAdminToggle()">Admin ግባ</button>
+      </div>
+    </div>
+
+    <div class="schedule-box">
+      <strong>የተወሰነ የስራ ሰዓት መርሃ ግብር (የኢትዮጵያ ሰዓት):</strong><br />
+      • <strong>ሰኞ፣ ማክሰኞ፣ ሐሙስ እና ረቡዕ:</strong> ጠዋት መግቢያ <strong>2:30</strong> | ጠዋት መውጫ <strong>6:30</strong> | ከሰዓት መግቢያ <strong>7:30</strong> | ከሰዓት መውጫ <strong>11:30</strong><br />
+      • <strong>ዓርብ:</strong> ጠዋት መግቢያ <strong>2:30</strong> | ጠዋት መውጫ <strong>5:30</strong> | ከሰዓት መግቢያ <strong>7:30</strong> | ከሰዓት መውጫ <strong>11:30</strong>
+    </div>
+
+    <!-- የአስተዳዳሪ (Admin) ፓነል -->
+    <div id="adminSection" class="card admin-panel hidden">
+      <h2>የአስተዳዳሪ (Admin) ቅንብሮች እና ምዝገባ</h2>
+
+      <h2>0. Firebase Realtime Database ቅንብር</h2>
+      <div class="row">
+        <input
+          type="text"
+          id="fbUrlInput"
+          placeholder="https://your-project-default-rtdb.firebaseio.com"
+        />
+        <button class="btn-save" onclick="saveFirebaseUrl()">URL አስቀምጥና አገናኝ</button>
+        <button class="btn-sync" onclick="refreshAllData()">አድስ (Sync)</button>
+      </div>
+      <div id="fbMsg" class="msg"></div>
+
+      <h2>1. አዲስ ሰራተኛ እና PIN ኮድ መመዝገቢያ</h2>
+      <div class="row">
+        <input type="text" id="regId" placeholder="መታወቂያ (ለምሳሌ AND-003)" />
+        <input type="text" id="regName" placeholder="የሰራተኛ ሙሉ ስም" />
+        <input type="text" id="regDept" placeholder="ክፍል / ጽ/ቤት (አማራጭ)" />
+        <input type="password" id="regPin" placeholder="PIN ኮድ (ቢያንስ 4 አሃዝ)" maxlength="8" />
+        <button class="btn-reg" onclick="registerEmployee()">ሰራተኛ መዝግብ</button>
+      </div>
+      <div id="regMsg" class="msg"></div>
+
+      <h2>የአስተዳዳሪ የይለፍ ቃል መቀየሪያ</h2>
+      <div class="row">
+        <input type="password" id="newAdminPass" placeholder="አዲስ የAdmin የይለፍ ቃል (ቢያንስ 4 ፊደል/ቁጥር)" />
+        <button class="btn-save" onclick="changeAdminPassword()">ፓስወርድ ቀይር</button>
+      </div>
+      <div id="adminPassMsg" class="msg"></div>
+    </div>
+
+    <!-- 2. የሰራተኞች መግቢያ እና መውጫ (በ PIN) -->
+    <div class="card">
+      <h2>2. የሰራተኞች መግቢያ እና መውጫ (በ PIN ኮድ)</h2>
+      <div class="row">
+        <input type="text" id="attId" placeholder="የሰራተኛ መታወቂያ (ለምሳሌ AND-001)" />
+        <input type="password" id="attPin" placeholder="PIN ኮድ ያስገቡ" maxlength="8" />
+        <button class="btn-in" onclick="recordAttendance('IN')">መግቢያ (Clock In)</button>
+        <button class="btn-out" onclick="recordAttendance('OUT')">መውጫ (Clock Out)</button>
+        <button class="btn-export" onclick="exportCSV()">CSV አውርድ</button>
+        <button class="btn-clear" onclick="clearLogs()">መዝገብ አጽዳ (Admin)</button>
+      </div>
+      <div id="attMsg" class="msg"></div>
+    </div>
+
+    <!-- 3. ማጣሪያ (ቀን እና ሰራተኛ) -->
+    <div class="card">
+      <h2>3. ሪፖርት ማጣሪያ</h2>
+      <div class="row">
+        <input type="date" id="filterDate" onchange="renderAll()" />
+        <select id="filterEmp" onchange="renderAll()">
+          <option value="ALL">ሁሉም ሰራተኞች</option>
+        </select>
+        <button class="btn-clear" onclick="resetFilters()">ማጣሪያ አጽዳ</button>
+      </div>
+    </div>
+
+    <!-- 4. የእያንዳንዱ ሰራተኛ አጠቃላይ የሰራ ሰዓት ማጠቃለያ -->
+    <h2>4. የሰራተኞች አጠቃላይ የስራ ሰዓት ማጠቃለያ</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>መታወቂያ</th>
+          <th>ስም</th>
+          <th>ክፍል</th>
+          <th>የመግቢያ ብዛት</th>
+          <th>የመውጫ ብዛት</th>
+          <th>የዘገየበት ብዛት</th>
+          <th>አጠቃላይ የሰራ ሰዓት</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+
+    <!-- 5. ዝርዝር የመግቢያ/መውጫ መዝገብ -->
+    <h2>5. ዝርዝር የሰዓት መዝገብ</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>መታወቂያ</th>
+          <th>ስም</th>
+          <th>ዕለት</th>
+          <th>ሁኔታ</th>
+          <th>ቀን</th>
+          <th>ሰዓት (የኢትዮጵያ / 24h)</th>
+          <th>የተሰራ ሰዓት</th>
+          <th>ማስታወሻ</th>
+        </tr>
+      </thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const FB_URL_KEY = "aneded_att_firebase_url_v1";
+    const ADMIN_PASS_KEY = "aneded_att_admin_pass_v1";
+    const LOCAL_EMP_KEY = "aneded_att_employees_v1";
+    const LOCAL_LOG_KEY = "aneded_att_logs_v1";
+
+    const AMHARIC_DAYS = ["እሑድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"];
+
+    let isAdminUnlocked = false;
+    let employeesCache = [];
+    let logsCache = [];
+
+    function getAdminPassword() {
+      if (!localStorage.getItem(ADMIN_PASS_KEY)) {
+        localStorage.setItem(ADMIN_PASS_KEY, "admin123");
+      }
+      return localStorage.getItem(ADMIN_PASS_KEY);
+    }
+
+    function updateAdminUI() {
+      const section = document.getElementById("adminSection");
+      const badge = document.getElementById("adminBadge");
+      const btn = document.getElementById("adminToggleBtn");
+
+      if (isAdminUnlocked) {
+        section.classList.remove("hidden");
+        badge.textContent = "Admin ክፍት";
+        badge.className = "status-badge admin-unlocked";
+        btn.textContent = "Admin ቆልፍ";
+      } else {
+        section.classList.add("hidden");
+        badge.textContent = "Admin የተቆለፈ";
+        badge.className = "status-badge admin-locked";
+        btn.textContent = "Admin ግባ";
+      }
+    }
+
+    function handleAdminToggle() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        updateAdminUI();
+        return;
+      }
+      const entered = prompt("የአስተዳዳሪ (Admin) የይለፍ ቃል ያስገቡ (ነባሪ: admin123):");
+      if (entered === null) return;
+      if (entered === getAdminPassword()) {
+        isAdminUnlocked = true;
+        updateAdminUI();
+        showMessage("adminPassMsg", "እንኳን ደህና መጡ! የአስተዳዳሪ ፓነል ተከፍቷል።");
+      } else {
+        alert("የተሳሳተ የአስተዳዳሪ የይለፍ ቃል ነው።");
+      }
+    }
+
+    function ensureAdminAccess() {
+      if (isAdminUnlocked) return true;
+      const entered = prompt("ይህንን ክፍል ለመጠቀም የአስተዳዳሪ (Admin) የይለፍ ቃል ያስገቡ:");
+      if (entered === getAdminPassword()) {
+        isAdminUnlocked = true;
+        updateAdminUI();
+        return true;
+      }
+      alert("ፈቃድ የለዎትም! ትክክለኛ የአስተዳዳሪ የይለፍ ቃል ያስፈልጋል።");
+      return false;
+    }
+
+    function changeAdminPassword() {
+      if (!ensureAdminAccess()) return;
+      const newPass = document.getElementById("newAdminPass").value.trim();
+      if (newPass.length < 4) {
+        showMessage("adminPassMsg", "አዲሱ የይለፍ ቃል ቢያንስ 4 ፊደል/ቁጥር መሆን አለበት።", true);
+        return;
+      }
+      localStorage.setItem(ADMIN_PASS_KEY, newPass);
+      document.getElementById("newAdminPass").value = "";
+      showMessage("adminPassMsg", "የአስተዳዳሪ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል።");
+    }
+
+    // የኢትዮጵያ ሰዓት አቆጣጠር መቀየሪያ
+    function formatEthiopianTime(dateObj) {
+      const hours24 = dateObj.getHours();
+      const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+      const seconds = String(dateObj.getSeconds()).padStart(2, "0");
+
+      let period = "";
+      if (hours24 >= 0 && hours24 < 6) {
+        period = "ሌሊት";
+      } else if (hours24 >= 6 && hours24 < 12) {
+        period = "ጠዋት";
+      } else if (hours24 >= 12 && hours24 < 18) {
+        period = "ከሰዓት";
+      } else {
+        period = "ምሽት";
+      }
+
+      let ethHour = (hours24 + 6) % 12;
+      if (ethHour === 0) ethHour = 12;
+
+      return `${ethHour}:${minutes}:${seconds} ${period}`;
+    }
+
+    function toMinutesFromMidnight(h24, min, sec = 0) {
+      return h24 * 60 + min + sec / 60;
+    }
+
+    function getDaySchedule(dayOfWeek) {
+      // dayOfWeek: 0=እሑድ, 1=ሰኞ, 2=ማክሰኞ, 3=ረቡዕ, 4=ሐሙስ, 5=ዓርብ, 6=ቅዳሜ
+      if (dayOfWeek === 5) {
+        // ዓርብ: ጠዋት 2:30 - 5:30፣ ከሰዓት 7:30 - 11:30
+        return {
+          dayName: "ዓርብ",
+          morningOutLabel: "5:30",
+          morningIn: toMinutesFromMidnight(8, 30),    // 2:30 ጠዋት
+          morningOut: toMinutesFromMidnight(11, 30),  // 5:30 ጠዋት
+          afternoonIn: toMinutesFromMidnight(13, 30), // 7:30 ከሰዓት
+          afternoonOut: toMinutesFromMidnight(17, 30) // 11:30 ከሰዓት
+        };
+      }
+      // ሰኞ፣ ማክሰኞ፣ ረቡዕ፣ ሐሙስ: ጠዋት 2:30 - 6:30፣ ከሰዓት 7:30 - 11:30
+      return {
+        dayName: AMHARIC_DAYS[dayOfWeek],
+        morningOutLabel: "6:30",
+        morningIn: toMinutesFromMidnight(8, 30),    // 2:30 ጠዋት
+        morningOut: toMinutesFromMidnight(12, 30),  // 6:30 ጠዋት
+        afternoonIn: toMinutesFromMidnight(13, 30), // 7:30 ከሰዓት
+        afternoonOut: toMinutesFromMidnight(17, 30) // 11:30 ከሰዓት
+      };
+    }
+
+    function evaluateAttendanceStatus(type, dateObj) {
+      const dayOfWeek = dateObj.getDay();
+      const sched = getDaySchedule(dayOfWeek);
+      const currMins = toMinutesFromMidnight(
+        dateObj.getHours(),
+        dateObj.getMinutes(),
+        dateObj.getSeconds()
+      );
+
+      if (type === "IN") {
+        if (currMins < toMinutesFromMidnight(13, 0)) {
+          if (currMins > sched.morningIn) {
+            return {
+              note: "ዘግይቷል (የጠዋት መግቢያ 2:30 ነው)",
+              cssClass: "late",
+              isLate: true
+            };
+          }
+          return {
+            note: "በሰዓቱ (ጠዋት መግቢያ)",
+            cssClass: "ontime",
+            isLate: false
+          };
+        } else {
+          if (currMins > sched.afternoonIn) {
+            return {
+              note: "ዘግይቷል (የከሰዓት መግቢያ 7:30 ነው)",
+              cssClass: "late",
+              isLate: true
+            };
+          }
+          return {
+            note: "በሰዓቱ (ከሰዓት መግቢያ)",
+            cssClass: "ontime",
+            isLate: false
+          };
+        }
+      }
+
+      if (type === "OUT") {
+        if (currMins < toMinutesFromMidnight(13, 0)) {
+          if (currMins < sched.morningOut) {
+            return {
+              note: `አስቀድሞ ወጥቷል (የጠዋት መውጫ ${sched.morningOutLabel} ነው)`,
+              cssClass: "warn",
+              isLate: false
+            };
+          }
+          return {
+            note: `መውጫ ተመዝግቧል (ጠዋት ${sched.morningOutLabel})`,
+            cssClass: "ontime",
+            isLate: false
+          };
+        } else {
+          if (currMins < sched.afternoonOut) {
+            return {
+              note: "አስቀድሞ ወጥቷል (የከሰዓት መውጫ 11:30 ነው)",
+              cssClass: "warn",
+              isLate: false
+            };
+          }
+          return {
+            note: "መውጫ ተመዝግቧል (ከሰዓት 11:30)",
+            cssClass: "ontime",
+            isLate: false
+          };
+        }
+      }
+
+      return { note: "ተመዝግቧል", cssClass: "ontime", isLate: false };
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const dayLabel = AMHARIC_DAYS[now.getDay()];
+      document.getElementById("stdClock").textContent =
+        `ቀን (${dayLabel}) እና ሰዓት: ` + now.toLocaleString("am-ET");
+      document.getElementById("ethClock").textContent =
+        `የኢትዮጵያ ሰዓት: ` + formatEthiopianTime(now);
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
+
+    function getFirebaseBaseUrl() {
+      return (localStorage.getItem(FB_URL_KEY) || "").trim().replace(/\/+$/, "");
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById("connBadge");
+      if (getFirebaseBaseUrl()) {
+        badge.textContent = "Firebase Connected";
+        badge.className = "status-badge online";
+      } else {
+        badge.textContent = "Local Mode";
+        badge.className = "status-badge local";
+      }
+    }
+
+    function showMessage(elId, text, isError = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? "#b02a37" : "#146c43";
+    }
+
+    function saveFirebaseUrl() {
+      if (!ensureAdminAccess()) return;
+      const inputVal = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+      if (inputVal && !inputVal.startsWith("https://")) {
+        showMessage("fbMsg", "እባክዎ ትክክለኛ የ Firebase URL (https://...) ያስገቡ።", true);
+        return;
+      }
+      localStorage.setItem(FB_URL_KEY, inputVal);
+      updateConnectionBadge();
+      showMessage(
+        "fbMsg",
+        inputVal ? "የ Firebase URL ተቀምጧል። መረጃ በማመሳሰል ላይ..." : "ወደ Local Mode ተቀይሯል።"
+      );
+      refreshAllData();
+    }
+
+    function ensureLocalDefaults() {
+      if (!localStorage.getItem(LOCAL_EMP_KEY)) {
+        const defaults = [
+          { id: "AND-001", name: "አበበ በቀለ", dept: "አስተዳደር", pin: "1234" },
+          { id: "AND-002", name: "ሰላማዊት ታደሰ", dept: "ፋይናንስ", pin: "5678" }
+        ];
+        localStorage.setItem(LOCAL_EMP_KEY, JSON.stringify(defaults));
+      }
+      if (!localStorage.getItem(LOCAL_LOG_KEY)) {
+        localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify([]));
+      }
+    }
+
+    async function fetchCollection(path) {
+      const baseUrl = getFirebaseBaseUrl();
+      if (!baseUrl) {
+        if (path === "employees") {
+          return JSON.parse(localStorage.getItem(LOCAL_EMP_KEY) || "[]");
+        }
+        return JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]");
+      }
+
+      const res = await fetch(`${baseUrl}/${path}.json`);
+      if (!res.ok) {
+        throw new Error("Firebase ማንበብ አልተቻለም (" + res.status + ")");
+      }
+      const data = await res.json();
+      if (!data) return [];
+      return Object.entries(data).map(([key, val]) => ({ _key: key, ...val }));
+    }
+
+    async function pushItem(path, item) {
+      const baseUrl = getFirebaseBaseUrl();
+      if (!baseUrl) {
+        if (path === "employees") {
+          const list = JSON.parse(localStorage.getItem(LOCAL_EMP_KEY) || "[]");
+          list.push(item);
+          localStorage.setItem(LOCAL_EMP_KEY, JSON.stringify(list));
+        } else {
+          const list = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]");
+          list.unshift(item);
+          localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(list));
+        }
+        return;
+      }
+
+      const res = await fetch(`${baseUrl}/${path}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      });
+      if (!res.ok) {
+        throw new Error("ወደ Firebase መላክ አልተቻለም (" + res.status + ")");
+      }
+    }
+
+    async function deleteCollection(path) {
+      const baseUrl = getFirebaseBaseUrl();
+      if (!baseUrl) {
+        localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify([]));
+        return;
+      }
+      const res = await fetch(`${baseUrl}/${path}.json`, { method: "DELETE" });
+      if (!res.ok) {
+        throw new Error("መዝገቦችን ማጥፋት አልተቻለም (" + res.status + ")");
+      }
+    }
+
+    async function refreshAllData() {
+      updateConnectionBadge();
+      try {
+        const [emps, logs] = await Promise.all([
+          fetchCollection("employees"),
+          fetchCollection("attendanceLogs")
+        ]);
+        employeesCache = emps;
+        logsCache = logs.sort((a, b) =>
+          (`${b.date || ""} ${b.time || ""}`).localeCompare(`${a.date || ""} ${a.time || ""}`)
+        );
+        populateEmployeeFilter();
+        renderAll();
+        if (getFirebaseBaseUrl()) {
+          showMessage("fbMsg", "ከ Firebase Realtime Database ጋር በተሳካ ሁኔታ ተመሳስሏል።");
+        }
+      } catch (err) {
+        showMessage("fbMsg", "ስህተት: " + err.message, true);
+      }
+    }
+
+    function populateEmployeeFilter() {
+      const select = document.getElementById("filterEmp");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="ALL">ሁሉም ሰራተኞች</option>`;
+      employeesCache.forEach(emp => {
+        const opt = document.createElement("option");
+        opt.value = emp.id;
+        opt.textContent = `${emp.id} - ${emp.name}`;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    async function registerEmployee() {
+      if (!ensureAdminAccess()) return;
+      const id = document.getElementById("regId").value.trim().toUpperCase();
+      const name = document.getElementById("regName").value.trim();
+      const dept = document.getElementById("regDept").value.trim() || "ጠቅላላ";
+      const pin = document.getElementById("regPin").value.trim();
+
+      if (!id || !name || !pin) {
+        showMessage("regMsg", "እባክዎ መታወቂያ፣ ስም እና PIN ኮድ በትክክል ያስገቡ።", true);
+        return;
+      }
+      if (pin.length < 4) {
+        showMessage("regMsg", "PIN ኮድ ቢያንስ 4 አሃዝ መሆን አለበት።", true);
+        return;
+      }
+      if (employeesCache.some(e => e.id === id)) {
+        showMessage("regMsg", "ይህ መታወቂያ (" + id + ") ቀድሞ ተመዝግቧል።", true);
+        return;
+      }
+
+      try {
+        await pushItem("employees", { id, name, dept, pin });
+        document.getElementById("regId").value = "";
+        document.getElementById("regName").value = "";
+        document.getElementById("regDept").value = "";
+        document.getElementById("regPin").value = "";
+        showMessage("regMsg", `${name} (${id}) በተሳካ ሁኔታ ተመዝግቧል።`);
+        await refreshAllData();
+      } catch (err) {
+        showMessage("regMsg", err.message, true);
+      }
+    }
+
+    function parseDateTime(dateStr, timeStr) {
+      return new Date(`${dateStr}T${timeStr}`);
+    }
+
+    function formatMinutes(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}ሰ ${m}ደ`;
+    }
+
+    async function recordAttendance(type) {
+      const id = document.getElementById("attId").value.trim().toUpperCase();
+      const pin = document.getElementById("attPin").value.trim();
+
+      if (!id || !pin) {
+        showMessage("attMsg", "እባክዎ መታወቂያ እና PIN ኮድ ያስገቡ።", true);
+        return;
+      }
+
+      const emp = employeesCache.find(e => e.id === id && e.pin === pin);
+      if (!emp) {
+        showMessage("attMsg", "የተሳሳተ መታወቂያ ወይም PIN ኮድ ነው።", true);
+        return;
+      }
+
+      const now = new Date();
+      const dayName = AMHARIC_DAYS[now.getDay()];
+      const dateStr = now.toISOString().split("T")[0];
+      const timeStr = now.toTimeString().split(" ")[0];
+      const ethTimeStr = formatEthiopianTime(now);
+      const evalRes = evaluateAttendanceStatus(type, now);
+
+      let workedMinutes = 0;
+      let workedDisplay = "-";
+      let note = evalRes.note;
+      let isLate = evalRes.isLate;
+      let cssClass = evalRes.cssClass;
+
+      if (type === "OUT") {
+        const lastIn = logsCache.find(
+          l => l.empId === emp.id && l.type === "IN" && l.date === dateStr
+        );
+        if (lastIn) {
+          const diffMins = (parseDateTime(dateStr, timeStr) - parseDateTime(lastIn.date, lastIn.time)) / (1000 * 60);
+          if (diffMins >= 0) {
+            workedMinutes = diffMins;
+            workedDisplay = formatMinutes(workedMinutes);
+          }
+        } else {
+          note = note + " (የዛሬ መግቢያ አልተመዘገበም)";
+        }
+      }
+
+      const record = {
+        empId: emp.id,
+        empName: emp.name,
+        empDept: emp.dept || "ጠቅላላ",
+        dayName: dayName,
+        type: type,
+        typeLabel: type === "IN" ? "መግቢያ (Clock In)" : "መውጫ (Clock Out)",
+        date: dateStr,
+        time: timeStr,
+        ethTime: ethTimeStr,
+        workedMinutes: workedMinutes,
+        workedDisplay: workedDisplay,
+        note: note,
+        isLate: isLate,
+        cssClass: cssClass
+      };
+
+      try {
+        await pushItem("attendanceLogs", record);
+        document.getElementById("attId").value = "";
+        document.getElementById("attPin").value = "";
+        showMessage(
+          "attMsg",
+          `${emp.name} (${dayName}) - ${type === "IN" ? "መግቢያ" : "መውጫ"} በ ${ethTimeStr} ተመዝግቧል።`
+        );
+        await refreshAllData();
+      } catch (err) {
+        showMessage("attMsg", err.message, true);
+      }
+    }
+
+    function getFilteredLogs() {
+      const fDate = document.getElementById("filterDate").value;
+      const fEmp = document.getElementById("filterEmp").value;
+      return logsCache.filter(l => {
+        const matchDate = !fDate || l.date === fDate;
+        const matchEmp = fEmp === "ALL" || l.empId === fEmp;
+        return matchDate && matchEmp;
+      });
+    }
+
+    function resetFilters() {
+      document.getElementById("filterDate").value = "";
+      document.getElementById("filterEmp").value = "ALL";
+      renderAll();
+    }
+
+    function renderSummary() {
+      const fEmp = document.getElementById("filterEmp").value;
+      const filteredLogs = getFilteredLogs();
+      const targetEmps = fEmp === "ALL" ? employeesCache : employeesCache.filter(e => e.id === fEmp);
+
+      const summaryBody = document.getElementById("summaryBody");
+      summaryBody.innerHTML = "";
+
+      targetEmps.forEach(emp => {
+        const empLogs = filteredLogs.filter(l => l.empId === emp.id);
+        const inCount = empLogs.filter(l => l.type === "IN").length;
+        const outCount = empLogs.filter(l => l.type === "OUT").length;
+        const lateCount = empLogs.filter(l => Boolean(l.isLate)).length;
+        const totalMins = empLogs.reduce((sum, l) => sum + (Number(l.workedMinutes) || 0), 0);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${emp.id}</td>
+          <td>${emp.name}</td>
+          <td>${emp.dept || "ጠቅላላ"}</td>
+          <td>${inCount}</td>
+          <td>${outCount}</td>
+          <td class="${lateCount > 0 ? 'late' : 'ontime'}">${lateCount}</td>
+          <td><span class="hours-badge">${formatMinutes(totalMins)}</span></td>
+        `;
+        summaryBody.appendChild(tr);
+      });
+    }
+
+    function renderLogs() {
+      const filtered = getFilteredLogs();
+      const tbody = document.getElementById("logBody");
+      tbody.innerHTML = "";
+
+      filtered.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        const timeText = item.ethTime ? `${item.ethTime} (${item.time})` : item.time;
+        const noteClass = item.cssClass || (item.isLate ? "late" : "ontime");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${item.empId}</td>
+          <td>${item.empName}</td>
+          <td>${item.dayName || "-"}</td>
+          <td>${item.typeLabel}</td>
+          <td>${item.date}</td>
+          <td>${timeText}</td>
+          <td>${item.workedDisplay}</td>
+          <td class="${noteClass}">${item.note}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderLogs();
+    }
+
+    function exportCSV() {
+      const logs = getFilteredLogs();
+      if (logs.length === 0) {
+        alert("የሚወርድ የሰዓት መዝገብ የለም።");
+        return;
+      }
+      const rows = [["Employee ID", "Name", "Department", "Day", "Type", "Date", "Ethiopian Time", "Time (24h)", "Worked Time", "Note"]];
+      logs.forEach(l =>
+        rows.push([
+          l.empId,
+          l.empName,
+          l.empDept || "",
+          l.dayName || "",
+          l.typeLabel,
+          l.date,
+          l.ethTime || "",
+          l.time,
+          l.workedDisplay,
+          l.note
+        ])
+      );
+      const csvContent =
+        "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "aneded_woreda_attendance.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function clearLogs() {
+      if (!ensureAdminAccess()) return;
+      if (!confirm("ሁሉንም የሰዓት መዝገቦች ማጥፋት እርግጠኛ ነዎት?")) return;
+      try {
+        await deleteCollection("attendanceLogs");
+        await refreshAllData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    ensureLocalDefaults();
+    getAdminPassword();
+    updateAdminUI();
+    document.getElementById("fbUrlInput").value = getFirebaseBaseUrl();
+    refreshAllData();
+  </script>
+</body>
+</html>
