@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ (አሻራ)</title>
+  <title>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ (FingerTec)</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -13,7 +13,7 @@
       color: #1e293b;
     }
     .container {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: auto;
       background: #ffffff;
       padding: 22px;
@@ -98,9 +98,9 @@
     .admin-panel {
       border-left: 4px solid #1a4b84;
     }
-    .fp-box {
-      border-left: 4px solid #0f766e;
-      background: #f0fdfa;
+    .ft-box {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
     }
     .row {
       display: flex;
@@ -134,10 +134,10 @@
     .btn-admin { background: #1e293b; }
     .btn-save { background: #0f766e; }
     .btn-reg { background: #1a4b84; }
-    .btn-fp { background: #0d9488; }
+    .btn-ft { background: #0284c7; }
     .btn-in { background: #198754; }
     .btn-out { background: #dc3545; }
-    .btn-edit { background: #0284c7; }
+    .btn-edit { background: #0369a1; }
     .btn-del { background: #dc3545; }
     .btn-export { background: #0d6efd; }
     .btn-sync { background: #4f46e5; }
@@ -161,9 +161,9 @@
     .late { color: #b02a37; font-weight: bold; }
     .ontime { color: #146c43; font-weight: bold; }
     .warn { color: #b45309; font-weight: bold; }
-    .fp-tag {
-      background: #ccfbf1;
-      color: #0f766e;
+    .ft-tag {
+      background: #e0f2fe;
+      color: #0369a1;
       padding: 2px 7px;
       border-radius: 4px;
       font-weight: bold;
@@ -183,13 +183,18 @@
       font-size: 13px;
       font-weight: bold;
     }
+    .hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header-box">
       <h1>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ ሲስተም</h1>
-      <div class="subtitle">የስራ ቀናት፣ የኢትዮጵያ ሰዓት አቆጣጠር እና የአሻራ መግቢያ/መውጫ መከታተያ</div>
+      <div class="subtitle">FingerTec የአሻራ ማሽን ውህደት፣ የኢትዮጵያ ሰዓት አቆጣጠር እና የስራ ሰዓት ሪፖርት</div>
     </div>
 
     <div class="top-bar">
@@ -227,27 +232,24 @@
       </div>
       <div id="fbMsg" class="msg"></div>
 
-      <h2>1. አዲስ ሰራተኛ እና የአሻራ መታወቂያ (Fingerprint ID) መመዝገቢያ</h2>
+      <h2>1. አዲስ ሰራተኛ እና የ FingerTec User ID መመዝገቢያ</h2>
       <div class="row">
         <input type="text" id="regId" placeholder="መታወቂያ (ለምሳሌ AND-003)" />
         <input type="text" id="regName" placeholder="የሰራተኛ ሙሉ ስም" />
         <input type="text" id="regDept" placeholder="ክፍል / ጽ/ቤት (አማራጭ)" />
-        <input type="text" id="regFpId" placeholder="የአሻራ ID (ለምሳሌ FP-103)" />
-        <input type="password" id="regPin" placeholder="PIN ኮድ (ቢያንስ 4 አሃዝ)" maxlength="8" />
+        <input type="text" id="regFtId" placeholder="FingerTec User ID (ለምሳሌ 103)" />
         <button class="btn-reg" onclick="registerEmployee()">ሰራተኛ መዝግብ</button>
       </div>
       <div id="regMsg" class="msg"></div>
 
-      <h2>የተመዘገቡ ሰራተኞች ዝርዝር (ስም ማረም / አሻራ ማስያዝ / ማጥፋት)</h2>
+      <h2>የተመዘገቡ ሰራተኞች ዝርዝር (ስም ማረም / FingerTec ID ማስተካከል / ማጥፋት)</h2>
       <table>
         <thead>
           <tr>
             <th>መታወቂያ</th>
             <th>የሰራተኛ ስም</th>
             <th>ክፍል</th>
-            <th>የአሻራ ID</th>
-            <th>የመሳሪያ አሻራ</th>
-            <th>PIN</th>
+            <th>FingerTec ID</th>
             <th>ድርጊት</th>
           </tr>
         </thead>
@@ -262,45 +264,38 @@
       <div id="adminPassMsg" class="msg"></div>
     </div>
 
-    <!-- 2. በአሻራ (Fingerprint) መግቢያ እና መውጫ -->
-    <div class="card fp-box">
-      <h2>2. በአሻራ (Fingerprint) መግቢያ እና መውጫ</h2>
+    <!-- 2. FingerTec የአሻራ መዝገብ ማስገቢያ እና ፈጣን ምዝገባ -->
+    <div class="card ft-box">
+      <h2>2. FingerTec የአሻራ መግቢያ/መውጫ (CSV/TXT Import ወይም FingerTec ID Scan)</h2>
       <div class="row">
         <input
           type="text"
-          id="fpInputId"
-          placeholder="መታወቂያ ወይም የአሻራ ID (ለምሳሌ AND-001 ወይም FP-101)"
+          id="ftScanId"
+          placeholder="FingerTec User ID ወይም መታወቂያ (ለምሳሌ 101 ወይም AND-001)"
         />
-        <button class="btn-fp" onclick="enrollDeviceFingerprint()">
-          የመሳሪያ አሻራ መዝግብ (Enroll)
-        </button>
-        <button class="btn-in" onclick="fingerprintAttendance('IN')">
-          በአሻራ ግባ (Fingerprint In)
-        </button>
-        <button class="btn-out" onclick="fingerprintAttendance('OUT')">
-          በአሻራ ውጣ (Fingerprint Out)
-        </button>
+        <select id="ftPunchType">
+          <option value="AUTO">ራስ-ሰር (IN / OUT በሰዓቱ)</option>
+          <option value="IN">መግቢያ (Clock In)</option>
+          <option value="OUT">መውጫ (Clock Out)</option>
+        </select>
+        <button class="btn-ft" onclick="recordFingerTecScan()">የ FingerTec አሻራ መዝግብ</button>
       </div>
-      <div id="fpMsg" class="msg"></div>
-    </div>
 
-    <!-- 3. አማራጭ፡ በ PIN ኮድ መግቢያ እና መውጫ + ሪፖርት -->
-    <div class="card">
-      <h2>3. አማራጭ መግቢያ/መውጫ (በ PIN ኮድ) እና የሪፖርት ማውረጃ</h2>
-      <div class="row">
-        <input type="text" id="attId" placeholder="የሰራተኛ መታወቂያ (ለምሳሌ AND-001)" />
-        <input type="password" id="attPin" placeholder="PIN ኮድ ያስገቡ" maxlength="8" />
-        <button class="btn-in" onclick="pinAttendance('IN')">መግቢያ (PIN In)</button>
-        <button class="btn-out" onclick="pinAttendance('OUT')">መውጫ (PIN Out)</button>
-        <button class="btn-export" onclick="exportCSV()">CSV አውርድ</button>
+      <div class="row" style="margin-top: 10px;">
+        <input type="file" id="ftFileInput" accept=".csv,.txt" />
+        <button class="btn-sync" onclick="importFingerTecFile()">FingerTec CSV/TXT አስገባ</button>
+        <button class="btn-export" onclick="exportCSV()">ሪፖርት CSV አውርድ</button>
         <button class="btn-clear" onclick="clearLogs()">መዝገብ አጽዳ (Admin)</button>
       </div>
-      <div id="attMsg" class="msg"></div>
+      <div class="hint">
+        የ CSV/TXT ቅርጸት ምሳሌ: <code>101,2026-12-14,08:25:00,IN</code> ወይም <code>101,2026-12-14 08:25:00</code>
+      </div>
+      <div id="ftMsg" class="msg"></div>
     </div>
 
-    <!-- 4. ማጣሪያ (ቀን እና ሰራተኛ) -->
+    <!-- 3. ማጣሪያ (ቀን እና ሰራተኛ) -->
     <div class="card">
-      <h2>4. ሪፖርት ማጣሪያ</h2>
+      <h2>3. ሪፖርት ማጣሪያ</h2>
       <div class="row">
         <input type="date" id="filterDate" onchange="renderAll()" />
         <select id="filterEmp" onchange="renderAll()">
@@ -310,14 +305,15 @@
       </div>
     </div>
 
-    <!-- 5. የእያንዳንዱ ሰራተኛ አጠቃላይ የሰራ ሰዓት ማጠቃለያ -->
-    <h2>5. የሰራተኞች አጠቃላይ የስራ ሰዓት ማጠቃለያ</h2>
+    <!-- 4. የእያንዳንዱ ሰራተኛ አጠቃላይ የሰራ ሰዓት ማጠቃለያ -->
+    <h2>4. የሰራተኞች አጠቃላይ የስራ ሰዓት ማጠቃለያ</h2>
     <table>
       <thead>
         <tr>
           <th>መታወቂያ</th>
           <th>ስም</th>
           <th>ክፍል</th>
+          <th>FingerTec ID</th>
           <th>የመግቢያ ብዛት</th>
           <th>የመውጫ ብዛት</th>
           <th>የዘገየበት ብዛት</th>
@@ -327,8 +323,8 @@
       <tbody id="summaryBody"></tbody>
     </table>
 
-    <!-- 6. ዝርዝር የመግቢያ/መውጫ መዝገብ -->
-    <h2>6. ዝርዝር የሰዓት መዝገብ</h2>
+    <!-- 5. ዝርዝር የመግቢያ/መውጫ መዝገብ -->
+    <h2>5. ዝርዝር የሰዓት መዝገብ</h2>
     <table>
       <thead>
         <tr>
@@ -337,7 +333,7 @@
           <th>ስም</th>
           <th>ዕለት</th>
           <th>ሁኔታ</th>
-          <th>ዘዴ</th>
+          <th>ምንጭ</th>
           <th>ቀን</th>
           <th>ሰዓት (የኢትዮጵያ / 24h)</th>
           <th>የተሰራ ሰዓት</th>
@@ -349,10 +345,10 @@
   </div>
 
   <script>
-    const FB_URL_KEY = "aneded_att_firebase_url_v1";
-    const ADMIN_PASS_KEY = "aneded_att_admin_pass_v1";
-    const LOCAL_EMP_KEY = "aneded_att_employees_v1";
-    const LOCAL_LOG_KEY = "aneded_att_logs_v1";
+    const FB_URL_KEY = "aneded_ft_firebase_url_v1";
+    const ADMIN_PASS_KEY = "aneded_ft_admin_pass_v1";
+    const LOCAL_EMP_KEY = "aneded_ft_employees_v1";
+    const LOCAL_LOG_KEY = "aneded_ft_logs_v1";
 
     const AMHARIC_DAYS = ["እሑድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"];
 
@@ -475,6 +471,12 @@
         afternoonIn: toMinutesFromMidnight(13, 30),
         afternoonOut: toMinutesFromMidnight(17, 30)
       };
+    }
+
+    function inferPunchType(dateObj) {
+      // በጠዋት 12:59 በፊት IN፣ ከ13:00 በኋላ OUT እንደ ቀላል ራስ-ሰር ምርጫ
+      const mins = toMinutesFromMidnight(dateObj.getHours(), dateObj.getMinutes());
+      return mins < toMinutesFromMidnight(13, 0) ? "IN" : "OUT";
     }
 
     function evaluateAttendanceStatus(type, dateObj) {
@@ -601,8 +603,8 @@
     function ensureLocalDefaults() {
       if (!localStorage.getItem(LOCAL_EMP_KEY)) {
         const defaults = [
-          { id: "AND-001", name: "አበበ በቀለ", dept: "አስተዳደር", fpId: "FP-101", fpEnrolled: false, pin: "1234" },
-          { id: "AND-002", name: "ሰላማዊት ታደሰ", dept: "ፋይናንስ", fpId: "FP-102", fpEnrolled: false, pin: "5678" }
+          { id: "AND-001", name: "አበበ በቀለ", dept: "አስተዳደር", ftId: "101" },
+          { id: "AND-002", name: "ሰላማዊት ታደሰ", dept: "ፋይናንስ", ftId: "102" }
         ];
         localStorage.setItem(LOCAL_EMP_KEY, JSON.stringify(defaults));
       }
@@ -702,12 +704,42 @@
     async function refreshAllData() {
       updateConnectionBadge();
       try {
-        const [emps, logs] = await Promise.all([
+        const [emps, logs, pushLogs] = await Promise.all([
           fetchCollection("employees"),
-          fetchCollection("attendanceLogs")
+          fetchCollection("attendanceLogs"),
+          fetchCollection("fingertecPushLogs")
         ]);
         employeesCache = emps;
-        logsCache = logs.sort((a, b) =>
+
+        // ከ fingertecPushLogs የሚመጡ መዝገቦችንም ማዋሃድ
+        const normalizedPush = (pushLogs || []).map(p => {
+          const dt = new Date(`${p.date || ""}T${p.time || "00:00:00"}`);
+          const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+          const emp = findEmployeeByIdentifier(p.user_id || p.ftId || p.empId || "");
+          const punchType = p.punch_type === "OUT" || p.type === "OUT" ? "OUT" : "IN";
+          const evalRes = evaluateAttendanceStatus(punchType, validDt);
+          return {
+            empId: emp ? emp.id : (p.user_id || p.empId || "UNKNOWN"),
+            empName: emp ? emp.name : (p.name || "FingerTec User"),
+            empDept: emp ? (emp.dept || "ጠቅላላ") : "ጠቅላላ",
+            ftId: p.user_id || (emp && emp.ftId) || "",
+            dayName: AMHARIC_DAYS[validDt.getDay()],
+            type: punchType,
+            typeLabel: punchType === "IN" ? "መግቢያ (Clock In)" : "መውጫ (Clock Out)",
+            source: "FingerTec Push",
+            date: p.date || validDt.toISOString().split("T")[0],
+            time: p.time || validDt.toTimeString().split(" ")[0],
+            ethTime: formatEthiopianTime(validDt),
+            workedMinutes: Number(p.workedMinutes) || 0,
+            workedDisplay: p.workedDisplay || "-",
+            note: p.note || evalRes.note,
+            isLate: typeof p.isLate === "boolean" ? p.isLate : evalRes.isLate,
+            cssClass: p.cssClass || evalRes.cssClass
+          };
+        });
+
+        const merged = [...logs, ...normalizedPush];
+        logsCache = merged.sort((a, b) =>
           (`${b.date || ""} ${b.time || ""}`).localeCompare(`${a.date || ""} ${a.time || ""}`)
         );
         populateEmployeeFilter();
@@ -739,127 +771,29 @@
       const clean = (rawVal || "").trim().toUpperCase();
       if (!clean) return null;
       return employeesCache.find(
-        e => (e.id && e.id.toUpperCase() === clean) || (e.fpId && e.fpId.toUpperCase() === clean)
+        e =>
+          (e.id && e.id.toUpperCase() === clean) ||
+          (e.ftId && e.ftId.toUpperCase() === clean)
       );
     }
 
-    // የመሳሪያ አሻራ ማረጋገጫ (WebAuthn Biometric Prompt)
-    async function triggerBiometricPrompt(challengeLabel) {
-      if (window.PublicKeyCredential && navigator.credentials) {
-        try {
-          const challenge = new Uint8Array(16);
-          window.crypto.getRandomValues(challenge);
-          const userId = new Uint8Array(8);
-          window.crypto.getRandomValues(userId);
-
-          // በተለያዩ ብሮውዘሮች/መሳሪያዎች የአሻራ/ባዮሜትሪክ ጥያቄ ለማስነሳት
-          await navigator.credentials.create({
-            publicKey: {
-              challenge: challenge,
-              rp: { name: "Aneded Woreda Attendance" },
-              user: {
-                id: userId,
-                name: challengeLabel,
-                displayName: challengeLabel
-              },
-              pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-              authenticatorSelection: {
-                authenticatorAttachment: "platform",
-                userVerification: "required"
-              },
-              timeout: 30000
-            }
-          });
-          return { ok: true, methodLabel: "አሻራ (Biometric)" };
-        } catch (err) {
-          // ተጠቃሚው ካቋረጠ ወይም መሳሪያው ባዮሜትሪክ ካልደገፈ ወደ አሻራ ID ማረጋገጫ እንመለሳለን
-          return { ok: false, reason: err.message || "የአሻራ ማረጋገጫ አልተሳካም" };
-        }
-      }
-      return { ok: false, reason: "ብሮውዘሩ የቀጥታ ባዮሜትሪክ አይደግፍም" };
+    function parseDateTime(dateStr, timeStr) {
+      return new Date(`${dateStr}T${timeStr}`);
     }
 
-    async function enrollDeviceFingerprint() {
-      const rawId = document.getElementById("fpInputId").value.trim();
-      const emp = findEmployeeByIdentifier(rawId);
-      if (!emp) {
-        showMessage("fpMsg", "እባክዎ የተመዘገበ መታወቂያ ወይም የአሻራ ID ያስገቡ።", true);
-        return;
-      }
-
-      const bioRes = await triggerBiometricPrompt(emp.id);
-      if (!bioRes.ok) {
-        showMessage("fpMsg", `የመሳሪያ አሻራ ማስመዝገብ አልተቻለም (${bioRes.reason})። በአሻራ ID (${emp.fpId || emp.id}) መጠቀም ይችላሉ።`, true);
-        return;
-      }
-
-      try {
-        await updateEmployeeRecord(emp, { fpEnrolled: true });
-        showMessage("fpMsg", `${emp.name} (${emp.id}) የመሳሪያ አሻራ በተሳካ ሁኔታ ተመዝግቧል።`);
-        await refreshAllData();
-      } catch (err) {
-        showMessage("fpMsg", err.message, true);
-      }
+    function formatMinutes(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}ሰ ${m}ደ`;
     }
 
-    async function fingerprintAttendance(type) {
-      const rawId = document.getElementById("fpInputId").value.trim();
-      const emp = findEmployeeByIdentifier(rawId);
-
-      if (!emp) {
-        showMessage("fpMsg", "እባክዎ ትክክለኛ የሰራተኛ መታወቂያ ወይም የአሻራ ID (ለምሳሌ FP-101) ያስገቡ።", true);
-        return;
-      }
-
-      let authMethodText = emp.fpId ? `አሻራ ID (${emp.fpId})` : "አሻራ መታወቂያ";
-      if (emp.fpEnrolled && window.PublicKeyCredential) {
-        const bioRes = await triggerBiometricPrompt(emp.id);
-        if (!bioRes.ok) {
-          showMessage("fpMsg", "የአሻራ ማረጋገጫ አልተሳካም። እንደገና ይሞክሩ።", true);
-          return;
-        }
-        authMethodText = "አሻራ (Biometric)";
-      }
-
-      await saveAttendanceEntry(emp, type, authMethodText);
-      document.getElementById("fpInputId").value = "";
-      showMessage(
-        "fpMsg",
-        `${emp.name} (${authMethodText}) - ${type === "IN" ? "መግቢያ" : "መውጫ"} በ ${formatEthiopianTime(new Date())} ተመዝግቧል።`
-      );
-    }
-
-    async function pinAttendance(type) {
-      const id = document.getElementById("attId").value.trim().toUpperCase();
-      const pin = document.getElementById("attPin").value.trim();
-
-      if (!id || !pin) {
-        showMessage("attMsg", "እባክዎ መታወቂያ እና PIN ኮድ ያስገቡ።", true);
-        return;
-      }
-
-      const emp = employeesCache.find(e => e.id === id && e.pin === pin);
-      if (!emp) {
-        showMessage("attMsg", "የተሳሳተ መታወቂያ ወይም PIN ኮድ ነው።", true);
-        return;
-      }
-
-      await saveAttendanceEntry(emp, type, "PIN ኮድ");
-      document.getElementById("attId").value = "";
-      document.getElementById("attPin").value = "";
-      showMessage(
-        "attMsg",
-        `${emp.name} (PIN) - ${type === "IN" ? "መግቢያ" : "መውጫ"} በ ${formatEthiopianTime(new Date())} ተመዝግቧል።`
-      );
-    }
-
-    async function saveAttendanceEntry(emp, type, methodLabel) {
-      const now = new Date();
-      const dayName = AMHARIC_DAYS[now.getDay()];
-      const dateStr = now.toISOString().split("T")[0];
-      const timeStr = now.toTimeString().split(" ")[0];
-      const ethTimeStr = formatEthiopianTime(now);
-      const evalRes = evaluateAttendanceStatus(type, now);
+    async function appendAttendanceLog(emp, punchType, dateObj, sourceLabel) {
+      const dayName = AMHARIC_DAYS[dateObj.getDay()];
+      const dateStr = dateObj.toISOString().split("T")[0];
+      const timeStr = dateObj.toTimeString().split(" ")[0];
+      const ethTimeStr = formatEthiopianTime(dateObj);
+      const evalRes = evaluateAttendanceStatus(punchType, dateObj);
 
       let workedMinutes = 0;
       let workedDisplay = "-";
@@ -867,12 +801,14 @@
       let isLate = evalRes.isLate;
       let cssClass = evalRes.cssClass;
 
-      if (type === "OUT") {
+      if (punchType === "OUT") {
         const lastIn = logsCache.find(
           l => l.empId === emp.id && l.type === "IN" && l.date === dateStr
         );
         if (lastIn) {
-          const diffMins = (parseDateTime(dateStr, timeStr) - parseDateTime(lastIn.date, lastIn.time)) / (1000 * 60);
+          const diffMins =
+            (parseDateTime(dateStr, timeStr) - parseDateTime(lastIn.date, lastIn.time)) /
+            (1000 * 60);
           if (diffMins >= 0) {
             workedMinutes = diffMins;
             workedDisplay = formatMinutes(workedMinutes);
@@ -886,10 +822,11 @@
         empId: emp.id,
         empName: emp.name,
         empDept: emp.dept || "ጠቅላላ",
+        ftId: emp.ftId || "",
         dayName: dayName,
-        type: type,
-        typeLabel: type === "IN" ? "መግቢያ (Clock In)" : "መውጫ (Clock Out)",
-        method: methodLabel,
+        type: punchType,
+        typeLabel: punchType === "IN" ? "መግቢያ (Clock In)" : "መውጫ (Clock Out)",
+        source: sourceLabel,
         date: dateStr,
         time: timeStr,
         ethTime: ethTimeStr,
@@ -901,7 +838,108 @@
       };
 
       await pushItem("attendanceLogs", record);
+      return record;
+    }
+
+    async function recordFingerTecScan() {
+      const rawId = document.getElementById("ftScanId").value.trim();
+      const mode = document.getElementById("ftPunchType").value;
+      const emp = findEmployeeByIdentifier(rawId);
+
+      if (!emp) {
+        showMessage(
+          "ftMsg",
+          "የተመዘገበ FingerTec User ID ወይም መታወቂያ አልተገኘም። እባክዎ ያረጋግጡ ወይም በ Admin ያስመዝግቡ።",
+          true
+        );
+        return;
+      }
+
+      const now = new Date();
+      const punchType = mode === "AUTO" ? inferPunchType(now) : mode;
+
+      try {
+        await appendAttendanceLog(emp, punchType, now, "FingerTec Scanner");
+        document.getElementById("ftScanId").value = "";
+        showMessage(
+          "ftMsg",
+          `${emp.name} (FingerTec ID: ${emp.ftId || emp.id}) - ${punchType === "IN" ? "መግቢያ" : "መውጫ"} በ ${formatEthiopianTime(now)} ተመዝግቧል።`
+        );
+        await refreshAllData();
+      } catch (err) {
+        showMessage("ftMsg", err.message, true);
+      }
+    }
+
+    async function importFingerTecFile() {
+      const fileInput = document.getElementById("ftFileInput");
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        showMessage("ftMsg", "እባክዎ የ FingerTec CSV ወይም TXT ፋይል ይምረጡ።", true);
+        return;
+      }
+
+      const text = await file.text();
+      const lines = text
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !l.toLowerCase().startsWith("userid") && !l.toLowerCase().startsWith("user_id"));
+
+      let importedCount = 0;
+      let skippedCount = 0;
+
+      for (const line of lines) {
+        const parts = line.split(/[,;\t]+/).map(p => p.trim());
+        if (parts.length < 2) {
+          skippedCount++;
+          continue;
+        }
+
+        const emp = findEmployeeByIdentifier(parts[0]);
+        if (!emp) {
+          skippedCount++;
+          continue;
+        }
+
+        let dateStr = "";
+        let timeStr = "";
+        let explicitType = "";
+
+        if (parts[1].includes(" ")) {
+          const dtParts = parts[1].split(/\s+/);
+          dateStr = dtParts[0];
+          timeStr = dtParts[1] || "08:30:00";
+          explicitType = (parts[2] || "").toUpperCase();
+        } else {
+          dateStr = parts[1];
+          timeStr = parts[2] || "08:30:00";
+          explicitType = (parts[3] || "").toUpperCase();
+        }
+
+        if (timeStr.length === 5) timeStr = timeStr + ":00";
+        const dt = new Date(`${dateStr}T${timeStr}`);
+        if (isNaN(dt.getTime())) {
+          skippedCount++;
+          continue;
+        }
+
+        let punchType = inferPunchType(dt);
+        if (explicitType.includes("IN") || explicitType === "0" || explicitType === "CHECKIN") {
+          punchType = "IN";
+        } else if (explicitType.includes("OUT") || explicitType === "1" || explicitType === "CHECKOUT") {
+          punchType = "OUT";
+        }
+
+        await appendAttendanceLog(emp, punchType, dt, "FingerTec CSV");
+        importedCount++;
+      }
+
+      fileInput.value = "";
       await refreshAllData();
+      showMessage(
+        "ftMsg",
+        `ማስገባት ተጠናቋል፡ ${importedCount} መዝገቦች ገብተዋል (${skippedCount} ተዘለዋል)።`
+      );
     }
 
     function renderAdminEmployees() {
@@ -910,7 +948,7 @@
       tbody.innerHTML = "";
 
       if (employeesCache.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">የተመዘገበ ሰራተኛ የለም።</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5">የተመዘገበ ሰራተኛ የለም።</td></tr>`;
         return;
       }
 
@@ -920,9 +958,7 @@
           <td>${emp.id}</td>
           <td><strong>${emp.name}</strong></td>
           <td>${emp.dept || "ጠቅላላ"}</td>
-          <td><span class="fp-tag">${emp.fpId || "-"}</span></td>
-          <td>${emp.fpEnrolled ? "ተመዝግቧል" : "አልተመዘገበም"}</td>
-          <td>${emp.pin}</td>
+          <td><span class="ft-tag">${emp.ftId || "-"}</span></td>
           <td>
             <button class="btn-edit btn-sm" onclick="editEmployeeByIndex(${idx})">አርም</button>
             <button class="btn-del btn-sm" onclick="deleteEmployeeByIndex(${idx})">ሰርዝ</button>
@@ -949,24 +985,15 @@
       if (updatedDept === null) return;
       const cleanDept = updatedDept.trim() || "ጠቅላላ";
 
-      const updatedFpId = prompt("የአሻራ ID (ለምሳሌ FP-101):", emp.fpId || "");
-      if (updatedFpId === null) return;
-      const cleanFpId = updatedFpId.trim().toUpperCase();
-
-      const updatedPin = prompt("PIN ኮድ (ቢያንስ 4 አሃዝ):", emp.pin);
-      if (updatedPin === null) return;
-      const cleanPin = updatedPin.trim();
-      if (cleanPin.length < 4) {
-        alert("PIN ኮድ ቢያንስ 4 አሃዝ መሆን አለበት።");
-        return;
-      }
+      const updatedFtId = prompt("FingerTec User ID (ለምሳሌ 101):", emp.ftId || "");
+      if (updatedFtId === null) return;
+      const cleanFtId = updatedFtId.trim().toUpperCase();
 
       try {
         await updateEmployeeRecord(emp, {
           name: cleanName,
           dept: cleanDept,
-          fpId: cleanFpId,
-          pin: cleanPin
+          ftId: cleanFtId
         });
         showMessage("regMsg", `${emp.id} ወደ "${cleanName}" በተሳካ ሁኔታ ተቀይሯል።`);
         await refreshAllData();
@@ -995,15 +1022,10 @@
       const id = document.getElementById("regId").value.trim().toUpperCase();
       const name = document.getElementById("regName").value.trim();
       const dept = document.getElementById("regDept").value.trim() || "ጠቅላላ";
-      const fpId = document.getElementById("regFpId").value.trim().toUpperCase();
-      const pin = document.getElementById("regPin").value.trim();
+      const ftId = document.getElementById("regFtId").value.trim().toUpperCase();
 
-      if (!id || !name || !pin) {
-        showMessage("regMsg", "እባክዎ መታወቂያ፣ ስም እና PIN ኮድ በትክክል ያስገቡ።", true);
-        return;
-      }
-      if (pin.length < 4) {
-        showMessage("regMsg", "PIN ኮድ ቢያንስ 4 አሃዝ መሆን አለበት።", true);
+      if (!id || !name) {
+        showMessage("regMsg", "እባክዎ መታወቂያ እና የሰራተኛ ሙሉ ስም ያስገቡ።", true);
         return;
       }
       if (employeesCache.some(e => e.id === id)) {
@@ -1016,31 +1038,17 @@
           id,
           name,
           dept,
-          fpId: fpId || `FP-${id}`,
-          fpEnrolled: false,
-          pin
+          ftId: ftId || id
         });
         document.getElementById("regId").value = "";
         document.getElementById("regName").value = "";
         document.getElementById("regDept").value = "";
-        document.getElementById("regFpId").value = "";
-        document.getElementById("regPin").value = "";
+        document.getElementById("regFtId").value = "";
         showMessage("regMsg", `${name} (${id}) በተሳካ ሁኔታ ተመዝግቧል።`);
         await refreshAllData();
       } catch (err) {
         showMessage("regMsg", err.message, true);
       }
-    }
-
-    function parseDateTime(dateStr, timeStr) {
-      return new Date(`${dateStr}T${timeStr}`);
-    }
-
-    function formatMinutes(totalMins) {
-      const mins = Math.max(0, Math.round(totalMins));
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      return `${h}ሰ ${m}ደ`;
     }
 
     function getFilteredLogs() {
@@ -1084,6 +1092,7 @@
           <td>${emp.id}</td>
           <td>${emp.name}</td>
           <td>${emp.dept || "ጠቅላላ"}</td>
+          <td><span class="ft-tag">${emp.ftId || "-"}</span></td>
           <td>${inCount}</td>
           <td>${outCount}</td>
           <td class="${lateCount > 0 ? 'late' : 'ontime'}">${lateCount}</td>
@@ -1109,7 +1118,7 @@
           <td>${displayName}</td>
           <td>${item.dayName || "-"}</td>
           <td>${item.typeLabel}</td>
-          <td><span class="fp-tag">${item.method || "PIN ኮድ"}</span></td>
+          <td><span class="ft-tag">${item.source || "FingerTec"}</span></td>
           <td>${item.date}</td>
           <td>${timeText}</td>
           <td>${item.workedDisplay}</td>
@@ -1133,15 +1142,16 @@
         alert("የሚወርድ የሰዓት መዝገብ የለም።");
         return;
       }
-      const rows = [["Employee ID", "Name", "Department", "Day", "Type", "Method", "Date", "Ethiopian Time", "Time (24h)", "Worked Time", "Note"]];
+      const rows = [["Employee ID", "Name", "Department", "FingerTec ID", "Day", "Type", "Source", "Date", "Ethiopian Time", "Time (24h)", "Worked Time", "Note"]];
       logs.forEach(l =>
         rows.push([
           l.empId,
           getCurrentEmployeeName(l.empId, l.empName),
           l.empDept || "",
+          l.ftId || "",
           l.dayName || "",
           l.typeLabel,
-          l.method || "PIN ኮድ",
+          l.source || "FingerTec",
           l.date,
           l.ethTime || "",
           l.time,
@@ -1153,7 +1163,7 @@
         "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
       const link = document.createElement("a");
       link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", "aneded_woreda_fingerprint_attendance.csv");
+      link.setAttribute("download", "aneded_woreda_fingertec_attendance.csv");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
