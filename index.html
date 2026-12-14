@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ (FingerTec)</title>
+  <title>የአነደድ ወረዳ የመንግስት ሰራተኞች የሰዓት መቆጣጠሪያ (FingerTec AM/PM & Date Parser)</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -135,8 +135,6 @@
     .btn-save { background: #0f766e; }
     .btn-reg { background: #1a4b84; }
     .btn-ft { background: #0284c7; }
-    .btn-in { background: #198754; }
-    .btn-out { background: #dc3545; }
     .btn-edit { background: #0369a1; }
     .btn-del { background: #dc3545; }
     .btn-export { background: #0d6efd; }
@@ -187,6 +185,7 @@
       margin-top: 6px;
       font-size: 12px;
       color: #475569;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -288,7 +287,10 @@
         <button class="btn-clear" onclick="clearLogs()">መዝገብ አጽዳ (Admin)</button>
       </div>
       <div class="hint">
-        የ CSV/TXT ቅርጸት ምሳሌ: <code>101,2026-12-14,08:25:00,IN</code> ወይም <code>101,2026-12-14 08:25:00</code>
+        የሚደገፉ ቅርጸቶች ምሳሌ:<br />
+        • <code>101,14/12/2026,08:25:00 AM,IN</code><br />
+        • <code>101,14/12/2026 01:32 PM,IN</code><br />
+        • <code>101,2026-12-14,17:30:00,OUT</code>
       </div>
       <div id="ftMsg" class="msg"></div>
     </div>
@@ -423,6 +425,105 @@
       showMessage("adminPassMsg", "የአስተዳዳሪ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል።");
     }
 
+    // የተለያዩ የቀን ቅርጸቶችን ወደ { year, month, day, isoDate } መቀየሪያ
+    // ይደግፋል: 14/12/2026, 2026-12-14, 14-12-2026, 12/14/2026
+    function parseFlexibleDate(rawDate) {
+      if (!rawDate) return null;
+      const clean = rawDate.trim().replace(/^"+|"+$/g, "");
+
+      // YYYY-MM-DD ወይም YYYY/MM/DD
+      let m = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (m) {
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10);
+        const d = parseInt(m[3], 10);
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return {
+            year: y,
+            month: mo,
+            day: d,
+            isoDate: `${String(y).padStart(4, "0")}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`
+          };
+        }
+      }
+
+      // DD/MM/YYYY ወይም MM/DD/YYYY ወይም DD-MM-YYYY
+      m = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (m) {
+        let first = parseInt(m[1], 10);
+        let second = parseInt(m[2], 10);
+        let y = parseInt(m[3], 10);
+        if (y < 100) y += 2000;
+
+        let day, month;
+        if (first > 12 && second <= 12) {
+          // 14/12/2026 -> DD/MM/YYYY
+          day = first;
+          month = second;
+        } else if (second > 12 && first <= 12) {
+          // 12/14/2026 -> MM/DD/YYYY
+          month = first;
+          day = second;
+        } else {
+          // በሁለቱም ቢሆን በኢትዮጵያ/ዓለም አቀፍ በብዛት DD/MM/YYYY እንዲሆን
+          day = first;
+          month = second;
+        }
+
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return {
+            year: y,
+            month: month,
+            day: day,
+            isoDate: `${String(y).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+          };
+        }
+      }
+
+      return null;
+    }
+
+    // የተለያዩ የሰዓት ቅርጸቶችን (24h, AM/PM, የአማርኛ ጊዜ ገላጭ) ወደ { hours24, minutes, seconds, time24 } መቀየሪያ
+    function parseFlexibleTime(rawTime) {
+      if (!rawTime) return null;
+      const clean = rawTime.trim().replace(/^"+|"+$/g, "");
+
+      const ampmMatch = clean.match(
+        /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM|am|pm|A\.M\.|P\.M\.|ጠዋት|ከሰዓት|ምሽት|ሌሊት)?$/
+      );
+      if (!ampmMatch) return null;
+
+      let h = parseInt(ampmMatch[1], 10);
+      const min = parseInt(ampmMatch[2], 10);
+      const sec = ampmMatch[3] ? parseInt(ampmMatch[3], 10) : 0;
+      const mer = (ampmMatch[4] || "").trim();
+
+      if (min < 0 || min > 59 || sec < 0 || sec > 59) return null;
+
+      const upperMer = mer.toUpperCase();
+      if (upperMer === "PM" || upperMer === "P.M." || mer === "ከሰዓት" || mer === "ምሽት") {
+        if (h < 12) h += 12;
+      } else if (upperMer === "AM" || upperMer === "A.M." || mer === "ጠዋት" || mer === "ሌሊት") {
+        if (h === 12) h = 0;
+      }
+
+      if (h < 0 || h > 23) return null;
+
+      const time24 = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      return { hours24: h, minutes: min, seconds: sec, time24 };
+    }
+
+    function buildDateFromParts(dateObjParsed, timeObjParsed) {
+      return new Date(
+        dateObjParsed.year,
+        dateObjParsed.month - 1,
+        dateObjParsed.day,
+        timeObjParsed.hours24,
+        timeObjParsed.minutes,
+        timeObjParsed.seconds
+      );
+    }
+
     // የኢትዮጵያ ሰዓት አቆጣጠር መቀየሪያ
     function formatEthiopianTime(dateObj) {
       const hours24 = dateObj.getHours();
@@ -474,7 +575,6 @@
     }
 
     function inferPunchType(dateObj) {
-      // በጠዋት 12:59 በፊት IN፣ ከ13:00 በኋላ OUT እንደ ቀላል ራስ-ሰር ምርጫ
       const mins = toMinutesFromMidnight(dateObj.getHours(), dateObj.getMinutes());
       return mins < toMinutesFromMidnight(13, 0) ? "IN" : "OUT";
     }
@@ -711,10 +811,10 @@
         ]);
         employeesCache = emps;
 
-        // ከ fingertecPushLogs የሚመጡ መዝገቦችንም ማዋሃድ
         const normalizedPush = (pushLogs || []).map(p => {
-          const dt = new Date(`${p.date || ""}T${p.time || "00:00:00"}`);
-          const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+          const parsedD = parseFlexibleDate(p.date || "");
+          const parsedT = parseFlexibleTime(p.time || "");
+          const validDt = parsedD && parsedT ? buildDateFromParts(parsedD, parsedT) : new Date();
           const emp = findEmployeeByIdentifier(p.user_id || p.ftId || p.empId || "");
           const punchType = p.punch_type === "OUT" || p.type === "OUT" ? "OUT" : "IN";
           const evalRes = evaluateAttendanceStatus(punchType, validDt);
@@ -727,8 +827,8 @@
             type: punchType,
             typeLabel: punchType === "IN" ? "መግቢያ (Clock In)" : "መውጫ (Clock Out)",
             source: "FingerTec Push",
-            date: p.date || validDt.toISOString().split("T")[0],
-            time: p.time || validDt.toTimeString().split(" ")[0],
+            date: parsedD ? parsedD.isoDate : validDt.toISOString().split("T")[0],
+            time: parsedT ? parsedT.time24 : validDt.toTimeString().split(" ")[0],
             ethTime: formatEthiopianTime(validDt),
             workedMinutes: Number(p.workedMinutes) || 0,
             workedDisplay: p.workedDisplay || "-",
@@ -768,7 +868,7 @@
     }
 
     function findEmployeeByIdentifier(rawVal) {
-      const clean = (rawVal || "").trim().toUpperCase();
+      const clean = (rawVal || "").trim().toUpperCase().replace(/^"+|"+$/g, "");
       if (!clean) return null;
       return employeesCache.find(
         e =>
@@ -790,8 +890,8 @@
 
     async function appendAttendanceLog(emp, punchType, dateObj, sourceLabel) {
       const dayName = AMHARIC_DAYS[dateObj.getDay()];
-      const dateStr = dateObj.toISOString().split("T")[0];
-      const timeStr = dateObj.toTimeString().split(" ")[0];
+      const dateStr = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+      const timeStr = `${String(dateObj.getHours()).padStart(2, "0")}:${String(dateObj.getMinutes()).padStart(2, "0")}:${String(dateObj.getSeconds()).padStart(2, "0")}`;
       const ethTimeStr = formatEthiopianTime(dateObj);
       const evalRes = evaluateAttendanceStatus(punchType, dateObj);
 
@@ -871,6 +971,52 @@
       }
     }
 
+    // የ FingerTec CSV/TXT መስመርን በተለዋዋጭ የቀን እና የAM/PM ሰዓት ቅርጸት የሚያነብ
+    function parseFingerTecLine(line) {
+      const parts = line.split(/[,;\t]+/).map(p => p.trim().replace(/^"+|"+$/g, ""));
+      if (parts.length < 2) return null;
+
+      const userIdentifier = parts[0];
+      let parsedDate = null;
+      let parsedTime = null;
+      let explicitType = "";
+
+      // ምሳሌ 1: 101,14/12/2026 08:25:00 AM,IN ወይም 101,14/12/2026 1:32 PM
+      const dtCombinedMatch = parts[1].match(
+        /^(\d{1,4}[\/\-]\d{1,2}[\/\-]\d{1,4})\s+(.+)$/
+      );
+      if (dtCombinedMatch) {
+        parsedDate = parseFlexibleDate(dtCombinedMatch[1]);
+        parsedTime = parseFlexibleTime(dtCombinedMatch[2]);
+        explicitType = (parts[2] || "").toUpperCase();
+      } else {
+        // ምሳሌ 2: 101,14/12/2026,08:25:00 AM,IN
+        parsedDate = parseFlexibleDate(parts[1]);
+        if (parts[2]) {
+          // ጊዜው በ parts[2] ላይ ብቻ ወይም በ parts[2] + " " + parts[3] (AM/PM የተለየ column ከሆነ) ሊሆን ይችላል
+          const p3Upper = (parts[3] || "").toUpperCase();
+          if (p3Upper === "AM" || p3Upper === "PM" || p3Upper === "A.M." || p3Upper === "P.M.") {
+            parsedTime = parseFlexibleTime(`${parts[2]} ${parts[3]}`);
+            explicitType = (parts[4] || "").toUpperCase();
+          } else {
+            parsedTime = parseFlexibleTime(parts[2]);
+            explicitType = (parts[3] || "").toUpperCase();
+          }
+        }
+      }
+
+      if (!parsedDate) return null;
+      if (!parsedTime) {
+        parsedTime = { hours24: 8, minutes: 30, seconds: 0, time24: "08:30:00" };
+      }
+
+      return {
+        userIdentifier,
+        dateObj: buildDateFromParts(parsedDate, parsedTime),
+        explicitType
+      };
+    }
+
     async function importFingerTecFile() {
       const fileInput = document.getElementById("ftFileInput");
       const file = fileInput.files && fileInput.files[0];
@@ -883,54 +1029,39 @@
       const lines = text
         .split(/\r?\n/)
         .map(l => l.trim())
-        .filter(l => l && !l.toLowerCase().startsWith("userid") && !l.toLowerCase().startsWith("user_id"));
+        .filter(
+          l =>
+            l &&
+            !l.toLowerCase().startsWith("userid") &&
+            !l.toLowerCase().startsWith("user_id") &&
+            !l.toLowerCase().startsWith("user id")
+        );
 
       let importedCount = 0;
       let skippedCount = 0;
 
       for (const line of lines) {
-        const parts = line.split(/[,;\t]+/).map(p => p.trim());
-        if (parts.length < 2) {
+        const parsedLine = parseFingerTecLine(line);
+        if (!parsedLine) {
           skippedCount++;
           continue;
         }
 
-        const emp = findEmployeeByIdentifier(parts[0]);
+        const emp = findEmployeeByIdentifier(parsedLine.userIdentifier);
         if (!emp) {
           skippedCount++;
           continue;
         }
 
-        let dateStr = "";
-        let timeStr = "";
-        let explicitType = "";
-
-        if (parts[1].includes(" ")) {
-          const dtParts = parts[1].split(/\s+/);
-          dateStr = dtParts[0];
-          timeStr = dtParts[1] || "08:30:00";
-          explicitType = (parts[2] || "").toUpperCase();
-        } else {
-          dateStr = parts[1];
-          timeStr = parts[2] || "08:30:00";
-          explicitType = (parts[3] || "").toUpperCase();
-        }
-
-        if (timeStr.length === 5) timeStr = timeStr + ":00";
-        const dt = new Date(`${dateStr}T${timeStr}`);
-        if (isNaN(dt.getTime())) {
-          skippedCount++;
-          continue;
-        }
-
-        let punchType = inferPunchType(dt);
-        if (explicitType.includes("IN") || explicitType === "0" || explicitType === "CHECKIN") {
+        let punchType = inferPunchType(parsedLine.dateObj);
+        const ex = parsedLine.explicitType;
+        if (ex.includes("IN") || ex === "0" || ex === "CHECKIN" || ex === "C/IN") {
           punchType = "IN";
-        } else if (explicitType.includes("OUT") || explicitType === "1" || explicitType === "CHECKOUT") {
+        } else if (ex.includes("OUT") || ex === "1" || ex === "CHECKOUT" || ex === "C/OUT") {
           punchType = "OUT";
         }
 
-        await appendAttendanceLog(emp, punchType, dt, "FingerTec CSV");
+        await appendAttendanceLog(emp, punchType, parsedLine.dateObj, "FingerTec CSV");
         importedCount++;
       }
 
@@ -966,225 +1097,4 @@
         `;
         tbody.appendChild(tr);
       });
-    }
-
-    async function editEmployeeByIndex(idx) {
-      if (!ensureAdminAccess()) return;
-      const emp = employeesCache[idx];
-      if (!emp) return;
-
-      const updatedName = prompt("አዲስ የሰራተኛ ስም ያስገቡ:", emp.name);
-      if (updatedName === null) return;
-      const cleanName = updatedName.trim();
-      if (!cleanName) {
-        alert("የሰራተኛ ስም ባዶ መሆን አይችልም።");
-        return;
-      }
-
-      const updatedDept = prompt("ክፍል / ጽ/ቤት ያስገቡ:", emp.dept || "ጠቅላላ");
-      if (updatedDept === null) return;
-      const cleanDept = updatedDept.trim() || "ጠቅላላ";
-
-      const updatedFtId = prompt("FingerTec User ID (ለምሳሌ 101):", emp.ftId || "");
-      if (updatedFtId === null) return;
-      const cleanFtId = updatedFtId.trim().toUpperCase();
-
-      try {
-        await updateEmployeeRecord(emp, {
-          name: cleanName,
-          dept: cleanDept,
-          ftId: cleanFtId
-        });
-        showMessage("regMsg", `${emp.id} ወደ "${cleanName}" በተሳካ ሁኔታ ተቀይሯል።`);
-        await refreshAllData();
-      } catch (err) {
-        showMessage("regMsg", err.message, true);
-      }
-    }
-
-    async function deleteEmployeeByIndex(idx) {
-      if (!ensureAdminAccess()) return;
-      const emp = employeesCache[idx];
-      if (!emp) return;
-      if (!confirm(`${emp.name} (${emp.id}) ከሰራተኞች ዝርዝር ይሰረዝ?`)) return;
-
-      try {
-        await deleteEmployeeRecord(emp);
-        showMessage("regMsg", `${emp.name} (${emp.id}) ተሰርዟል።`);
-        await refreshAllData();
-      } catch (err) {
-        showMessage("regMsg", err.message, true);
-      }
-    }
-
-    async function registerEmployee() {
-      if (!ensureAdminAccess()) return;
-      const id = document.getElementById("regId").value.trim().toUpperCase();
-      const name = document.getElementById("regName").value.trim();
-      const dept = document.getElementById("regDept").value.trim() || "ጠቅላላ";
-      const ftId = document.getElementById("regFtId").value.trim().toUpperCase();
-
-      if (!id || !name) {
-        showMessage("regMsg", "እባክዎ መታወቂያ እና የሰራተኛ ሙሉ ስም ያስገቡ።", true);
-        return;
-      }
-      if (employeesCache.some(e => e.id === id)) {
-        showMessage("regMsg", "ይህ መታወቂያ (" + id + ") ቀድሞ ተመዝግቧል።", true);
-        return;
-      }
-
-      try {
-        await pushItem("employees", {
-          id,
-          name,
-          dept,
-          ftId: ftId || id
-        });
-        document.getElementById("regId").value = "";
-        document.getElementById("regName").value = "";
-        document.getElementById("regDept").value = "";
-        document.getElementById("regFtId").value = "";
-        showMessage("regMsg", `${name} (${id}) በተሳካ ሁኔታ ተመዝግቧል።`);
-        await refreshAllData();
-      } catch (err) {
-        showMessage("regMsg", err.message, true);
-      }
-    }
-
-    function getFilteredLogs() {
-      const fDate = document.getElementById("filterDate").value;
-      const fEmp = document.getElementById("filterEmp").value;
-      return logsCache.filter(l => {
-        const matchDate = !fDate || l.date === fDate;
-        const matchEmp = fEmp === "ALL" || l.empId === fEmp;
-        return matchDate && matchEmp;
-      });
-    }
-
-    function resetFilters() {
-      document.getElementById("filterDate").value = "";
-      document.getElementById("filterEmp").value = "ALL";
-      renderAll();
-    }
-
-    function getCurrentEmployeeName(empId, fallbackName) {
-      const found = employeesCache.find(e => e.id === empId);
-      return found ? found.name : fallbackName;
-    }
-
-    function renderSummary() {
-      const fEmp = document.getElementById("filterEmp").value;
-      const filteredLogs = getFilteredLogs();
-      const targetEmps = fEmp === "ALL" ? employeesCache : employeesCache.filter(e => e.id === fEmp);
-
-      const summaryBody = document.getElementById("summaryBody");
-      summaryBody.innerHTML = "";
-
-      targetEmps.forEach(emp => {
-        const empLogs = filteredLogs.filter(l => l.empId === emp.id);
-        const inCount = empLogs.filter(l => l.type === "IN").length;
-        const outCount = empLogs.filter(l => l.type === "OUT").length;
-        const lateCount = empLogs.filter(l => Boolean(l.isLate)).length;
-        const totalMins = empLogs.reduce((sum, l) => sum + (Number(l.workedMinutes) || 0), 0);
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${emp.id}</td>
-          <td>${emp.name}</td>
-          <td>${emp.dept || "ጠቅላላ"}</td>
-          <td><span class="ft-tag">${emp.ftId || "-"}</span></td>
-          <td>${inCount}</td>
-          <td>${outCount}</td>
-          <td class="${lateCount > 0 ? 'late' : 'ontime'}">${lateCount}</td>
-          <td><span class="hours-badge">${formatMinutes(totalMins)}</span></td>
-        `;
-        summaryBody.appendChild(tr);
-      });
-    }
-
-    function renderLogs() {
-      const filtered = getFilteredLogs();
-      const tbody = document.getElementById("logBody");
-      tbody.innerHTML = "";
-
-      filtered.forEach((item, idx) => {
-        const tr = document.createElement("tr");
-        const displayName = getCurrentEmployeeName(item.empId, item.empName);
-        const timeText = item.ethTime ? `${item.ethTime} (${item.time})` : item.time;
-        const noteClass = item.cssClass || (item.isLate ? "late" : "ontime");
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${item.empId}</td>
-          <td>${displayName}</td>
-          <td>${item.dayName || "-"}</td>
-          <td>${item.typeLabel}</td>
-          <td><span class="ft-tag">${item.source || "FingerTec"}</span></td>
-          <td>${item.date}</td>
-          <td>${timeText}</td>
-          <td>${item.workedDisplay}</td>
-          <td class="${noteClass}">${item.note}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderAll() {
-      renderSummary();
-      renderLogs();
-      if (isAdminUnlocked) {
-        renderAdminEmployees();
-      }
-    }
-
-    function exportCSV() {
-      const logs = getFilteredLogs();
-      if (logs.length === 0) {
-        alert("የሚወርድ የሰዓት መዝገብ የለም።");
-        return;
-      }
-      const rows = [["Employee ID", "Name", "Department", "FingerTec ID", "Day", "Type", "Source", "Date", "Ethiopian Time", "Time (24h)", "Worked Time", "Note"]];
-      logs.forEach(l =>
-        rows.push([
-          l.empId,
-          getCurrentEmployeeName(l.empId, l.empName),
-          l.empDept || "",
-          l.ftId || "",
-          l.dayName || "",
-          l.typeLabel,
-          l.source || "FingerTec",
-          l.date,
-          l.ethTime || "",
-          l.time,
-          l.workedDisplay,
-          l.note
-        ])
-      );
-      const csvContent =
-        "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
-      const link = document.createElement("a");
-      link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", "aneded_woreda_fingertec_attendance.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    async function clearLogs() {
-      if (!ensureAdminAccess()) return;
-      if (!confirm("ሁሉንም የሰዓት መዝገቦች ማጥፋት እርግጠኛ ነዎት?")) return;
-      try {
-        await deleteCollection("attendanceLogs");
-        await refreshAllData();
-      } catch (err) {
-        alert(err.message);
-      }
-    }
-
-    ensureLocalDefaults();
-    getAdminPassword();
-    updateAdminUI();
-    document.getElementById("fbUrlInput").value = getFirebaseBaseUrl();
-    refreshAllData();
-  </script>
-</body>
-</html>
+    
